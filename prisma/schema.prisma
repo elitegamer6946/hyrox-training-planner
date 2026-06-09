@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  passwordHash  String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile       AthleteProfile?
+  trainingPlan  TrainingPlan?
+  coachMessages CoachMessage[]
+  notifications Notification[]
+}
+
+model AthleteProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fitnessLevel    String   // beginner | intermediate | advanced
+  raceDate        DateTime
+  daysPerWeek     Int
+  sessionDuration Int      // minutes
+  hasGymAccess    Boolean  @default(true)
+  equipment       String   // JSON array of available equipment
+  goals           String?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model TrainingPlan {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  startDate   DateTime
+  raceDate    DateTime
+  phase       String    // base | build | peak | taper
+  status      String    @default("active") // active | completed | paused
+
+  workouts    Workout[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Workout {
+  id             String       @id @default(cuid())
+  trainingPlanId String
+  trainingPlan   TrainingPlan @relation(fields: [trainingPlanId], references: [id], onDelete: Cascade)
+
+  scheduledDate  DateTime
+  weekNumber     Int
+  dayOfWeek      Int
+  title          String
+  description    String
+  workoutType    String       // run | strength | hyrox_simulation | recovery | mixed
+  exercises      String       // JSON array of exercise objects
+  estimatedMinutes Int
+  intensity      String       // low | moderate | high
+
+  completed      Boolean      @default(false)
+  completedAt    DateTime?
+  notes          String?
+  rating         Int?         // 1-5 perceived effort
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([trainingPlanId, scheduledDate])
+}
+
+model CoachMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role      String   // user | assistant
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      String   // workout_reminder | plan_adjustment | milestone
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  scheduledFor DateTime?
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}

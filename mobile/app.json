@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "HYROX Plan",
+    "slug": "hyrox-training-planner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "hyroxplan",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0a0f14"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hyrox.trainingplanner"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0f14"
+      },
+      "package": "com.hyrox.trainingplanner"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-asset",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
